@@ -1,0 +1,24 @@
+name: spark-sweep
+
+# الكرون الخارجي: Vercel Hobby مابيسمحش بكرون أكتر من مرة في اليوم،
+# فبننده على السحب المركزي كل ١٠ دقايق. الرابط والمفتاح في secret (SWEEP_URL).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: spark-sweep
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the central RSS sweep
+        run: |
+          code=$(curl -sS -m 120 -o /tmp/out.json -w '%{http_code}' "${{ secrets.SWEEP_URL }}")
+          echo "http_status=$code"
+          head -c 1000 /tmp/out.json; echo
+          test "$code" = "200"
